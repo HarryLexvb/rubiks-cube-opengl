@@ -146,7 +146,8 @@ TEST_CASE("Cubie: move assignment releases the previous resources") {
         CHECK_MSG(liveWithoutRelease() == 14, "two Cubies own 14 ids");
         b = std::move(a);
         CHECK_MSG(liveWithoutRelease() == 7, "move assignment releases the destination's previous resources");
-        b = std::move(b);   // self-assignment: must not release its own resources
+        Cubie& self = b;
+        b = std::move(self);   // self-assignment: must not release its own resources
         CHECK_MSG(liveWithoutRelease() == 7 && releasesDouble == 0, "self move-assignment is harmless");
     }
     CHECK_MSG(liveWithoutRelease() == 0 && releasesDouble == 0 && releasesForeign == 0,

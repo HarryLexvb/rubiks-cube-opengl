@@ -488,32 +488,36 @@ TEST_CASE("solver: injected memory failures") {
         new_arm(0);
         SolveResult ok = solve_cube(cube);   // counts the C++ allocations of a normal solve
         const long totalNew = newCounter.load();
-        const long baseNew = newLive.load();   // after 'ok': its memory is already part of the base
         CHECK_MSG(ok.status == SolutionStatus::Success && totalNew >= 3,
                   "there are several C++ allocations in a normal solve");
         bool allOk = true, noLeaksNew = true, noLeaksCC = true;
         for (long k = 1; k <= totalNew; ++k) {
-            new_arm(k);
-            SolveResult r;
-            bool escaped = false;
-            try {
-                r = solve_cube(cube);
-            } catch (...) { escaped = true; }
-            new_arm(0);
-            if (escaped || r.status != SolutionStatus::InternalError || !r.moves.empty()) {
-                allOk = false;
-                std::printf("  new k=%ld status=%d escaped=%d\n", k, (int)r.status, (int)escaped);
+            const long beforeNew = newLive.load();
+            {
+                new_arm(k);
+                SolveResult r;
+                bool escaped = false;
+                try {
+                    r = solve_cube(cube);
+                } catch (...) { escaped = true; }
+                new_arm(0);
+                if (escaped || r.status != SolutionStatus::InternalError || !r.moves.empty()) {
+                    allOk = false;
+                    std::printf("  new k=%ld status=%d escaped=%d\n", k, (int)r.status, (int)escaped);
+                }
             }
-            if (newLive.load() != baseNew) {
+            // Other libraries may release allocations made before this trial. A leaked allocation from this trial
+            // increases the live balance; a decrease is harmless and becomes the baseline for the next trial.
+            if (newLive.load() > beforeNew) {
                 noLeaksNew = false;
-                std::printf("  new k=%ld balance=%ld base=%ld", k, newLive.load(), baseNew);
+                std::printf("  new k=%ld balance=%ld before=%ld", k, newLive.load(), beforeNew);
                 std::fputc(10, stdout);
             }
             if (cc_live_allocations() != base) noLeaksCC = false;
         }
         new_arm(0);
         CHECK_MSG(allOk, "a bad_alloc in any C++ allocation becomes InternalError (the exception does not escape)");
-        CHECK_MSG(noLeaksNew, "after each bad_alloc the new/delete balance stays the same (no C++ leaks)");
+        CHECK_MSG(noLeaksNew, "after each bad_alloc the new/delete balance does not increase (no C++ leaks)");
         CHECK_MSG(noLeaksCC, "after each bad_alloc no core allocations remain live (the text solution is freed)");
     }
 }

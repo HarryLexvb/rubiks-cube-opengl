@@ -32,7 +32,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0   # v7.1.0
         with:
           python-version: "3.12"
-      - run: pip install clang-format==${CLANG_FORMAT_VERSION}
+      - run: pip install "clang-format==${CLANG_FORMAT_VERSION}"
       - name: Check formatting of all first-party sources (third_party/ excluded)
         run: git ls-files 'src/**/*.cpp' 'src/**/*.h' 'core_api/*.h' 'tests/*.cpp' 'tests/*.h' 'tools/*.cpp' 'tools/*.h' | xargs clang-format --dry-run --Werror
 
@@ -56,7 +56,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0   # v7.1.0
         with:
           python-version: "3.12"
-      - run: pip install clang-tidy==${CLANG_TIDY_VERSION}
+      - run: pip install "clang-tidy==${CLANG_TIDY_VERSION}"
       - name: Install GLFW build dependencies
         run: |
           sudo apt-get update

@@ -226,7 +226,7 @@ void Hud::draw() const {
     if (active_) ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 }
 
-bool Hud::beginColumnPanel(const char* name, bool collapsed, ImGuiWindowFlags flags) {
+bool Hud::beginColumnPanel(const char* name, bool collapsed, ImGuiWindowFlags flags) const {
     ImGui::SetNextWindowPos(ImVec2(px(10), stackY_), ImGuiCond_Always);
     ImGui::SetNextWindowSize(ImVec2(px(330), 0), ImGuiCond_Always);
     if (collapsed) ImGui::SetNextWindowCollapsed(true, ImGuiCond_FirstUseEver);

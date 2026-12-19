@@ -4,6 +4,8 @@
 // Shared helpers and main(): test_support.h / test_support.cpp. Run one case: cubecore_tests -tc="camera*"
 #include "test_support.h"
 
+#include <cmath>
+
 namespace {
 
 framing::Window hud_window(float insetLeft = 0.0f) {
@@ -36,7 +38,8 @@ struct FrameRun {
         view.now = {view.primary};
     }
     void step(float seconds) {
-        for (int i = 0; i < static_cast<int>(seconds * 60.0f + 0.5f); ++i) {
+        const int steps = static_cast<int>(std::lround(seconds * 60.0f));
+        for (int i = 0; i < steps; ++i) {
             const glm::vec3 before = camera.Position;
             autoFrame.update(camera, view, 1.0f / 60.0f);
             worstStep = std::max(worstStep, glm::length(camera.Position - before));

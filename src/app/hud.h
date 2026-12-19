@@ -86,7 +86,8 @@ private:
     void panelLights(CubeController& c);
     void panelView(HudState& e, HudRequests& requests);
     void record(const std::vector<Message>& messages);
-    bool beginColumnPanel(const char* name, bool collapsed, ImGuiWindowFlags flags = 0);   // stacked in the left column
+    bool beginColumnPanel(const char* name, bool collapsed,
+                          ImGuiWindowFlags flags = 0) const;   // stacked in the left column
     void endColumnPanel();   // measures the panel (stack position and insets) and ends it
     void updateScale(const ImVec2& display);
 

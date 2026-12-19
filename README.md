@@ -18,18 +18,6 @@ Play 2x2 to 5x5 cubes, solve 2x2 and 3x3, and inspect soft shadows, bloom and HD
 
 </div>
 
-## Table of contents
-
-- [Features](#features)
-- [Quick start](#quick-start)
-- [Usage](#usage)
-- [Architecture](#architecture)
-- [Project layout](#project-layout)
-- [Testing and performance](#testing-and-performance)
-- [Documentation](#documentation)
-- [Project status](#project-status)
-- [Credits and license](#credits-and-license)
-
 ## Features
 
 | Area | What it includes |
@@ -50,6 +38,11 @@ More captures are in the [showcase](docs/SHOWCASE.md).
 ## Quick start
 
 **Requirements:** CMake 3.20+ (3.25+ for presets), a C++17 compiler, a graphics driver with OpenGL 3.3, and internet access on the first configure so CMake can fetch the pinned dependencies.
+
+```text
+git clone https://github.com/HarryLexvb/rubiks-cube-opengl.git
+cd rubiks-cube-opengl
+```
 
 <details open>
 <summary><b>Windows: Visual Studio 2022</b></summary>
@@ -125,11 +118,31 @@ Exit codes: `0` ok, `1` runtime failure, `2` invalid command line, `77` skipped 
 
 ## Architecture
 
-```text
- input -> controller -> animated pieces -> renderer -> window
-              |               |
-              |               +-> discrete cube state (on completed turn)
-              +<-> solver worker (snapshot / verified result)
+```mermaid
+flowchart LR
+    subgraph Interaction
+        I["Keyboard, mouse, and HUD"]
+    end
+    subgraph Simulation["Simulation (fixed 60 Hz)"]
+        C["Cube controllers"] --> A["Queued turns and animation"]
+        A -->|commit completed turn| S["Discrete cube state"]
+    end
+    subgraph Solving
+        S2["Optimal 2x2 solver"]
+        S3["Async two-phase 3x3 solver"]
+    end
+    subgraph Graphics
+        P["Animated cubies"] --> R["OpenGL renderer: shadows, HDR, bloom"]
+        V["Camera and automatic framing"] --> R
+        R --> O["Window and HUD"]
+    end
+
+    I --> C
+    A --> P
+    S -->|2x2 state| S2
+    S -->|3x3 snapshot| S3
+    S2 -->|solution moves| C
+    S3 -->|verified solution moves| C
 ```
 
 - The **logical cube state is discrete** and independent of the render meshes. Input becomes controller commands, turns advance at a fixed 60 Hz step, and the state changes once when a turn finishes.

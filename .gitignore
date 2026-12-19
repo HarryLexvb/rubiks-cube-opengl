@@ -1,0 +1,28 @@
+# Build output and solver cache
+build/
+build-*/
+artifacts/
+CMakeUserPresets.json
+cache/
+captures/
+settings.ini
+*.log
+*.stackdump
+
+# Only reviewed documentation belongs in the public source tree.
+docs/*
+!docs/ARCHITECTURE.md
+!docs/CONTROLS.md
+!docs/DEPENDENCIES.md
+!docs/DEVELOPMENT.md
+!docs/GRAPHICS.md
+!docs/PERFORMANCE.md
+!docs/SHOWCASE.md
+!docs/SOLVER_PROVENANCE.md
+!docs/solver_provenance_similarity.json
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

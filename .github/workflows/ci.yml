@@ -1,0 +1,236 @@
+# Continuous integration for formatting, static analysis, builds, tests, packages, and renderer checks.
+# Actions are pinned to full commit SHAs (the tag is in the comment); see docs/DEPENDENCIES.md.
+#
+# Graphical tests: verify_render and the smoke_* tests need a display and an OpenGL 3.3 context. The application reports "no display /
+# no OpenGL 3.3" with exit code 77 (CTest SKIP_RETURN_CODE) ONLY when GLFW says so; any other failure fails the test. The
+# `linux-xvfb` job runs the real renderer self test under Xvfb + Mesa llvmpipe and requires `--probe-gl` to succeed first, so
+# there it can never be skipped silently.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CLANG_FORMAT_VERSION: "23.1.5"
+  CLANG_TIDY_VERSION: "23.1.6"
+
+jobs:
+  format:
+    name: clang-format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0   # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: pip install clang-format==${CLANG_FORMAT_VERSION}
+      - name: Check formatting of all first-party sources (third_party/ excluded)
+        run: git ls-files 'src/**/*.cpp' 'src/**/*.h' 'core_api/*.h' 'tests/*.cpp' 'tests/*.h' 'tools/*.cpp' 'tools/*.h' | xargs clang-format --dry-run --Werror
+
+  workflow-lint:
+    name: Workflow syntax (actionlint)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0   # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: pip install actionlint-py==1.7.12.25
+      - name: Lint every workflow (an invalid workflow file is never executed by GitHub)
+        run: actionlint
+
+  clang-tidy:
+    name: clang-tidy (core + application)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0   # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: pip install clang-tidy==${CLANG_TIDY_VERSION}
+      - name: Install GLFW build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake pkg-config xorg-dev libgl1-mesa-dev \
+            libwayland-dev libxkbcommon-dev wayland-protocols extra-cmake-modules
+      - name: Configure (clang-tidy runs on first-party targets while building; .clang-tidy, warnings are errors)
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCUBE_CLANG_TIDY=ON -DCUBE_CLANG_TIDY_EXE=clang-tidy
+      - name: Build
+        run: cmake --build build -j"$(nproc)"
+
+  windows-mingw:
+    name: Windows (MSYS2 MinGW64, Release)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+      - uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c   # v2.34.0
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            git
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-cmake
+            mingw-w64-x86_64-make
+      - name: Configure
+        run: cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build -j4
+      - name: "Test (smoke_* need a desktop session; verify_render is skipped by its exit code 77 when there is no OpenGL 3.3)"
+        run: ctest --test-dir build --output-on-failure --no-tests=error -E "smoke_"
+      - name: Package
+        run: cpack --config build/CPackConfig.cmake -B package
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        with:
+          name: package-windows-mingw
+          path: package/*.zip
+          if-no-files-found: error
+
+  windows-msvc:
+    name: Windows (MSVC, Visual Studio 2022, Release)
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+      - name: "Configure (multi-config generator, the configuration is chosen at build/test time)"
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+      - name: Build
+        run: cmake --build build --config Release --parallel
+      - name: "Test"
+        run: ctest --test-dir build -C Release --output-on-failure --no-tests=error -E "smoke_"
+      - name: Package
+        run: cpack --config build/CPackConfig.cmake -C Release -B package
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        with:
+          name: package-windows-msvc
+          path: package/*.zip
+          if-no-files-found: error
+
+  linux:
+    name: Linux (${{ matrix.cc }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - cc: gcc
+            cxx: g++
+          - cc: clang
+            cxx: clang++
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+      - name: Install GLFW build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake pkg-config xorg-dev libgl1-mesa-dev \
+            libwayland-dev libxkbcommon-dev wayland-protocols extra-cmake-modules
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=${{ matrix.cc }} -DCMAKE_CXX_COMPILER=${{ matrix.cxx }}
+      - name: Build
+        run: cmake --build build -j"$(nproc)"
+      - name: "Test (verify_render is skipped by its exit code 77 when there is no display)"
+        run: ctest --test-dir build --output-on-failure --no-tests=error
+      - name: Package
+        if: matrix.cc == 'gcc'
+        run: cpack --config build/CPackConfig.cmake -B package
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        if: matrix.cc == 'gcc'
+        with:
+          name: package-linux-gcc
+          path: package/*.tar.gz
+          if-no-files-found: error
+
+  linux-xvfb:
+    name: Linux (real renderer under Xvfb + Mesa llvmpipe)
+    runs-on: ubuntu-latest
+    # Not executed yet: software rendering may be slow or unstable on the first run. Keep it informative until it has been green
+    # a few times, then remove continue-on-error so that a renderer regression blocks the merge.
+    # INFORMATIONAL: with continue-on-error a green workflow does NOT mean this job passed. Read this job's own result; Linux
+    # rendering is not claimed as validated anywhere in the documentation until the job itself is green.
+    continue-on-error: true
+    timeout-minutes: 40
+    env:
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      GALLIUM_DRIVER: llvmpipe
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake pkg-config xorg-dev libgl1-mesa-dev libgl1-mesa-dri \
+            libwayland-dev libxkbcommon-dev wayland-protocols extra-cmake-modules xvfb mesa-utils
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DCUBE_BUILD_TOOLS=OFF
+      - name: Build
+        run: cmake --build build -j"$(nproc)"
+      - name: "The context must exist (exit 77 here is a failure of this job, not a skip)"
+        run: xvfb-run -a -s "-screen 0 1280x720x24" build/RubikCube --probe-gl
+      - name: Renderer self test (--verify)
+        run: xvfb-run -a -s "-screen 0 1280x720x24" build/RubikCube --verify
+
+  sanitizers:
+    name: Linux (ASan + UBSan, core tests)
+    runs-on: ubuntu-latest
+    env:
+      # the tests inject failures into operator new and check the allocations themselves; LeakSanitizer is redundant with that
+      ASAN_OPTIONS: detect_leaks=0
+      UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake
+      - name: "Configure (core only, no GLFW)"
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCUBE_BUILD_APP=OFF -DCUBE_SANITIZERS=ON
+      - name: Build
+        run: cmake --build build -j"$(nproc)"
+      - name: Test
+        run: ctest --test-dir build --output-on-failure --no-tests=error
+
+  minimal-configurations:
+    name: Minimal configurations (CUBE_BUILD_APP=OFF, BUILD_TESTING=OFF)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake
+      - name: Core only, with tests
+        run: |
+          cmake -S . -B build-core -DCUBE_BUILD_APP=OFF -DCUBE_BUILD_TOOLS=OFF
+          cmake --build build-core -j"$(nproc)"
+          ctest --test-dir build-core --no-tests=error -R "cubecore_tests_seed_1111|header_linking|repo_hygiene" --output-on-failure
+      - name: Core only, no tests, no tools
+        run: |
+          cmake -S . -B build-bare -DCUBE_BUILD_APP=OFF -DBUILD_TESTING=OFF -DCUBE_BUILD_TOOLS=OFF
+          cmake --build build-bare -j"$(nproc)"
+
+  presets:
+    name: CMake presets (schema/load + real configure/build/test flow)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake
+      - name: Load every preset type (an invalid field makes this fail, as noTestsAction in "output" did)
+        run: cmake --list-presets=all
+      - name: Real flow through presets (core-only)
+        run: |
+          cmake --preset core-only
+          cmake --build --preset core-only -j"$(nproc)"
+          ctest --preset core-only -R "cubecore_tests_seed_1111|header_linking|repo_hygiene"

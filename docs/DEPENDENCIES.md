@@ -15,6 +15,6 @@ The 3x3 solver is adapted from [muodov/kociemba](https://github.com/muodov/kocie
 
 ## Reproducibility and updates
 
-The CMake pins identify the source used by the build. The bundled GLAD output and stb headers can be regenerated or compared with their official sources using the commands and revisions in [third_party/README.md](../third_party/README.md). To update a dependency, change its pin, review its release notes and license, build both supported Windows toolchains, and run CTest and the real renderer verification. Linux needs a successful CI run before a new Linux compatibility claim can be made.
+The CMake pins identify the source used by the build. The bundled GLAD output and stb headers can be regenerated or compared with their official sources using the commands and revisions in [third_party/README.md](../third_party/README.md). To update a dependency, change its pin, review its release notes and license, build both supported Windows toolchains, and run CTest and the real renderer verification. Check the Linux CI jobs before making a new Linux compatibility claim.
 
 GLFW is patched at configure time on Windows for a foreign active window returned by `GetActiveWindow()` after input queues are attached. `cmake/PatchGlfwForeignActiveWindow.cmake` fails configuration if the expected code is absent. The patch can be skipped only with `CUBE_GLFW_HAS_FOREIGN_WINDOW_FIX=ON` when a future GLFW revision has an equivalent upstream fix. The `smoke_attached_input` test exercises this scenario.

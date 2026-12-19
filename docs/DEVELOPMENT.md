@@ -12,9 +12,9 @@ for measurements, see [PERFORMANCE.md](PERFORMANCE.md).
   | --- | --- |
   | Windows, TDM-GCC 10.3 / MinGW Makefiles | built and tested locally, including window tests |
   | Windows, MSVC 19.44 (Visual Studio 2022) | built and tested locally, including window tests |
-  | Windows, MSYS2 MinGW64 | written in CI, **not executed** |
-  | Linux GCC / Clang (X11, Wayland) | written in CI, **not executed** (no Linux machine was available) |
-  | macOS | not supported / not tested; not in CI |
+  | Windows, MSYS2 MinGW64 | built and tested in GitHub Actions |
+  | Linux GCC / Clang | built and tested in GitHub Actions; Xvfb + Mesa runs the real renderer self test |
+  | macOS | not tested; not in CI |
 
 * Linux: the X11 and/or Wayland development packages that GLFW needs plus OpenGL headers. On Debian/Ubuntu:
   `sudo apt install build-essential cmake git pkg-config xorg-dev libgl1-mesa-dev libwayland-dev libxkbcommon-dev
@@ -182,10 +182,9 @@ ctest --test-dir build --output-on-failure            # add -C Release with mult
 | `smoke_package_*` | The same smoke test on the installed package, launched from an unrelated folder |
 
 A display-dependent test is **skipped** only for the identified environment condition described under *Exit codes*; it is
-never skipped because the program crashed. CI (`.github/workflows/ci.yml`, written but not yet executed) runs: clang-format,
-clang-tidy, Windows MinGW and MSVC, Linux GCC and Clang, ASan + UBSan on the core tests, the two minimal configurations, and
-a Linux job that runs `--verify` under Xvfb with Mesa llvmpipe (informative until it has run green; it requires `--probe-gl`
-to succeed first, so it cannot skip silently).
+never skipped because the program crashed. CI (`.github/workflows/ci.yml`) runs clang-format, clang-tidy, Windows MinGW
+and MSVC, Linux GCC and Clang, ASan + UBSan on the core tests, the two minimal configurations, and `--verify` under Xvfb
+with Mesa llvmpipe. The renderer job requires `--probe-gl` to succeed first, so it cannot skip silently.
 
 ## Known limitations
 

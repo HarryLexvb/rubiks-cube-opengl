@@ -58,9 +58,9 @@ this analysis (no history); they have no upstream counterpart to compare with.
 3. Several different upstream revisions give the best match for different files (2015-12-23, 2015-12-27, 2016-01-09,
    2018-03-18). **No single upstream commit can be named as the starting point from this evidence**, and none is claimed.
 
-## Pending (needs the author)
+## Historical attribution limits
 
-* The upstream commit or release the adaptation started from, if the author remembers it or has the original download.
-* Confirmation that the former `random.cpp` face-turn tables were the author's code or came from the same upstream.
-* If the author wants per-file attribution headers, they should be added by the author; upstream files have none, so nothing
-  is copied from there.
+The exact upstream commit or release from which this adaptation began is unknown. The former `random.cpp` face-turn tables
+are no longer in the current source tree, and their origin cannot be established from the available history. The project
+credits `muodov/kociemba` for the adapted solver and keeps the GPL-2.0 license without claiming a more precise provenance
+than the evidence supports.

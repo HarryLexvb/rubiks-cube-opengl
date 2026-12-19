@@ -171,4 +171,4 @@ the fake cannot catch rendering errors, hence the separate real-renderer check.
 ## Known limitations
 
 * 4x4 and 5x5 have no solver. The 3x3 solver is not optimal (solutions of 17-22 moves in the measurements).
-* macOS is not part of CI. Linux CI jobs are configured, but no successful hosted run has been recorded yet.
+* macOS is not part of CI. Linux is tested with GCC, Clang, and a software-rendered OpenGL context under Xvfb; performance and appearance on specific Linux graphics drivers remain hardware-dependent.

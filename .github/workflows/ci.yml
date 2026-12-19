@@ -154,11 +154,6 @@ jobs:
   linux-xvfb:
     name: Linux (real renderer under Xvfb + Mesa llvmpipe)
     runs-on: ubuntu-latest
-    # Not executed yet: software rendering may be slow or unstable on the first run. Keep it informative until it has been green
-    # a few times, then remove continue-on-error so that a renderer regression blocks the merge.
-    # INFORMATIONAL: with continue-on-error a green workflow does NOT mean this job passed. Read this job's own result; Linux
-    # rendering is not claimed as validated anywhere in the documentation until the job itself is green.
-    continue-on-error: true
     timeout-minutes: 40
     env:
       LIBGL_ALWAYS_SOFTWARE: "1"

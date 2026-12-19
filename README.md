@@ -1,5 +1,7 @@
 # Rubik's Cube OpenGL
 
+[![CI](https://github.com/HarryLexvb/rubiks-cube-opengl/actions/workflows/ci.yml/badge.svg)](https://github.com/HarryLexvb/rubiks-cube-opengl/actions/workflows/ci.yml)
+
 An interactive desktop Rubik's Cube simulator and computer graphics showcase, built in C++17 with OpenGL 3.3. Play with 2x2 through 5x5 cubes, explore three animated 3x3 choreographies, and inspect lighting, shadows, camera movement, and post-processing in real time.
 
 Created by **Harold Alejandro Villanueva Borda** as an independent portfolio project, inspired by the [computer graphics course project](https://github.com/HarryLexvb/COMPUTER-GRAPHICS) on which he was a coauthor. This repository is a separate application. The 3x3 solver contains adapted third-party code; its origin and license are documented under [Credits and license](#credits-and-license).
@@ -54,7 +56,7 @@ cmake --build build -j8
 ./build/RubikCube
 ```
 
-Linux build and renderer configuration are included in CI, but a successful hosted run has not yet been recorded. Windows 11 with MinGW and MSVC has been exercised locally. See the [development guide](docs/DEVELOPMENT.md) for presets, package creation, troubleshooting, and verification.
+Linux GCC and Clang builds run in CI, along with a real renderer check under Xvfb and Mesa. Windows 11 with MinGW and MSVC has been exercised locally; both Windows toolchains also run in CI. See the [development guide](docs/DEVELOPMENT.md) for presets, package creation, troubleshooting, and verification.
 
 The program opens at the start menu. Select **Play**, **Keys and shortcuts**, or **View tutorial**. Run `RubikCube --help` for command-line options.
 
@@ -98,7 +100,7 @@ Measured solver and GPU results, hardware, exact commands, and limitations are i
 
 ## Project status
 
-Version `1.0.0` is prepared as the initial public version. There is no automatic solver for 4x4 or 5x5. The first GitHub Actions run and Linux renderer validation remain to be completed after publication. See the [changelog](CHANGELOG.md) for the release contents.
+Version `1.0.0` is the initial public release. There is no automatic solver for 4x4 or 5x5. The CI matrix covers Windows and Linux builds, core sanitizers, package checks, and Linux software rendering. macOS has not been tested. See the [changelog](CHANGELOG.md) for the release contents.
 
 ## Credits and license
 

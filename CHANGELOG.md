@@ -2,7 +2,7 @@
 
 Changes are documented using the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format. Version numbers follow [Semantic Versioning](https://semver.org/).
 
-## [1.0.0] - Unreleased
+## [1.0.0] - 2026-12-19
 
 Initial public version of the standalone Rubik's Cube OpenGL application.
 
@@ -26,4 +26,4 @@ Initial public version of the standalone Rubik's Cube OpenGL application.
 ### Known limitations
 
 - 4x4 and 5x5 do not have an automatic solver.
-- Linux graphical behavior awaits a successful hosted CI run; macOS is not part of the current CI matrix.
+- macOS is not part of the current CI matrix and has not been tested.

@@ -1,7 +1,7 @@
 # Performance
 
 All numbers on this page were measured on one machine, in one session, with the commands shown. Nothing here is
-extrapolated. There are **no Linux numbers**: the project has not been run on Linux.
+extrapolated. There are **no Linux benchmark numbers**; Linux CI validates the build and renderer but does not collect performance measurements.
 
 The page has two parts. **Historical measurements** (everything from "Hardware and toolchain" down to "Caveats") were taken
 with an earlier version of the solver benchmark whose driver was not kept and whose scramble corpus (`rand()`-based

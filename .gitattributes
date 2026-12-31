@@ -1,0 +1,8 @@
+# Line endings are LF everywhere (see .editorconfig and .clang-format); Windows checkouts must not rewrite them.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+
+# Preserve upstream license and vendored source text without rewriting whitespace.
+LICENSE -whitespace
+third_party/** -whitespace

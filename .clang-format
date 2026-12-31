@@ -1,0 +1,21 @@
+# Project-wide style for ALL first-party sources (src/, core_api/, tests/). Never applied to third_party/.
+# LLVM base, 4 spaces, 120 columns. The compact options below keep the short one-line functions, guards and lambdas
+# that the code base already uses. clang-format is pinned to 23.1.5 in CI (see .github/workflows/ci.yml).
+# Format everything:  clang-format -i $(git ls-files 'src/**/*.cpp' 'src/**/*.h' 'core_api/*.h' 'tests/*.cpp')
+BasedOnStyle: LLVM
+IndentWidth: 4
+ColumnLimit: 120
+AccessModifierOffset: -4
+AllowShortFunctionsOnASingleLine: All
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortLoopsOnASingleLine: true
+AllowShortLambdasOnASingleLine: All
+AllowShortBlocksOnASingleLine: Always
+NamespaceIndentation: None
+SortIncludes: Never
+PointerAlignment: Left
+SpacesBeforeTrailingComments: 3
+AlignTrailingComments: true
+BreakBeforeBraces: Attach
+LineEnding: LF
+InsertNewlineAtEOF: true

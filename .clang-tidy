@@ -1,0 +1,83 @@
+# Conservative clang-tidy configuration for the first-party sources (src/, core_api/, tests/).
+# Use it with:   cmake -S . -B build -DCUBE_CLANG_TIDY=ON      (or run clang-tidy -p build <file> by hand)
+# Never applied to third_party/, GLFW, ImGui, glad, stb or doctest (HeaderFilterRegex below).
+#
+# Enabled: bugprone-*, performance-*, and a short list of modernize-*/readability-* checks that are safe to apply.
+# Disabled (and why) are listed in the Checks string below.
+Checks: >
+  -*,
+  bugprone-*,
+  performance-*,
+  modernize-use-nullptr,
+  modernize-use-override,
+  modernize-use-emplace,
+  modernize-use-equals-default,
+  modernize-use-equals-delete,
+  modernize-loop-convert,
+  modernize-make-unique,
+  modernize-deprecated-headers,
+  modernize-redundant-void-arg,
+  modernize-use-bool-literals,
+  readability-container-size-empty,
+  readability-redundant-string-init,
+  readability-redundant-smartptr-get,
+  readability-simplify-boolean-expr,
+  readability-delete-null-pointer,
+  readability-make-member-function-const,
+  readability-misleading-indentation,
+  readability-string-compare,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-narrowing-conversions,
+  -bugprone-implicit-widening-of-multiplication-result,
+  -bugprone-exception-escape,
+  -bugprone-branch-clone,
+  -bugprone-unchecked-optional-access,
+  -bugprone-reserved-identifier,
+  -bugprone-macro-parentheses,
+  -bugprone-chained-comparison,
+  -bugprone-signed-bitwise,
+  -bugprone-switch-missing-default-case,
+  -bugprone-random-generator-seed,
+  -bugprone-throwing-static-initialization,
+  -bugprone-assignment-in-if-condition,
+  -bugprone-signed-char-misuse,
+  -bugprone-not-null-terminated-result,
+  -bugprone-empty-catch,
+  -performance-inefficient-vector-operation,
+  -performance-avoid-endl,
+  -performance-enum-size,
+  -performance-no-int-to-ptr
+
+# Why the disabled ones are off:
+#  bugprone-easily-swappable-parameters   noisy: every (int, int) / (float, float) signature; no bug signal.
+#  bugprone-narrowing-conversions         the Kociemba solver and the tests do many deliberate int<->short/char/float
+#                                         conversions on table indices and facelets; duplicates -Wconversion-style noise.
+#  bugprone-implicit-widening-...         same table index arithmetic in the solver (int * int used as an index).
+#  bugprone-exception-escape              the platform layer and the tests inject failures on purpose (operator new,
+#                                         throwing hooks); destructors/main are checked by those tests instead.
+#  bugprone-branch-clone                  the solver tables and move switches repeat identical branches for readability.
+#  bugprone-unchecked-optional-access     false positives after CHECK()/has_value() guards in the tests.
+#  bugprone-reserved-identifier           the solver keeps the names of the reference C implementation.
+#  bugprone-macro-parentheses             test and solver macros take statements/types as arguments.
+#  bugprone-chained-comparison            a == b == c is never written; the check flags valid doctest expressions.
+#  modernize-use-using (not enabled)      the solver headers keep the C idiom `typedef struct {...} name_t;` so they stay shared with the
+#                                         C reference implementation; the automatic fix also mangles anonymous structs.
+#  bugprone-signed-bitwise                the solver's coordinate arithmetic uses shifts/masks on int by design (reference algorithm).
+#  bugprone-switch-missing-default-case   switches over characters/indices already validated by the caller; a default would be dead code.
+#  bugprone-random-generator-seed         constant seeds are deliberate: reproducible scrambles and tests.
+#  bugprone-throwing-static-initialization  a few process-lifetime globals (cache path, test state); no recovery is possible anyway.
+#  bugprone-assignment-in-if-condition    `if ((v = f()) < 0)` is the idiom of the C solver code.
+#  bugprone-signed-char-misuse            the pruning tables are stored in signed char on purpose (values are 0..20 or -1).
+#  bugprone-not-null-terminated-result    false positive: memcpy of binary tables, not of strings.
+#  bugprone-empty-catch                   the TempDirectory destructor must never throw (documented there).
+#  performance-inefficient-vector-operation  only fires in tests that build tiny fixtures; reserve() would be noise.
+#  performance-avoid-endl                 stdout flushing is deliberate in the tests (progress is read by a parent process).
+#  performance-enum-size                  enum underlying types are part of the stable table/file formats.
+#  performance-no-int-to-ptr              GLFW/OpenGL APIs pass ids as pointers.
+#  Not enabled at all: modernize-use-trailing-return-type, modernize-use-nodiscard, modernize-avoid-c-arrays,
+#  readability-magic-numbers, readability-identifier-naming, readability-braces-around-statements,
+#  readability-function-cognitive-complexity, cppcoreguidelines-*, google-*, llvm-*, misc-*, hicpp-*:
+#  the solver is deliberately C-style (arrays, raw pointers, short names) and these would only report style, not defects.
+WarningsAsErrors: ''
+HeaderFilterRegex: '.*/(src|core_api|tests)/.*'
+FormatStyle: none

@@ -6,11 +6,11 @@ These captures come from the running application on Windows with a hardware Open
 
 The menu offers free play, the searchable key guide, and a guided tutorial. Press `1`, `2`, or `3`, or click the corresponding button.
 
-![Start menu with Play, shortcut guide, and tutorial](https://github.com/user-attachments/assets/7e266dce-e851-4399-a4f5-e5f9a5296308)
+![Start menu with Play, shortcut guide, and tutorial](https://github.com/user-attachments/assets/6e82951d-2163-4765-a9ec-39516ac0b5a6)
 
 | Shortcut guide | Guided tutorial |
 | --- | --- |
-| ![Searchable keys and shortcuts guide](https://github.com/user-attachments/assets/bc5e20ab-3efa-4012-bd64-76212d39dfbc) | ![Guided tutorial](https://github.com/user-attachments/assets/52e3153d-7a52-4154-a97e-db66d8373a7e) |
+| ![Searchable keys and shortcuts guide](https://github.com/user-attachments/assets/160570bf-7fff-4092-bbc5-371faf77e6c2) | ![Guided tutorial](https://github.com/user-attachments/assets/5eba6e7d-a714-490a-83c2-94238568826a) |
 
 The tutorial demonstrates the control and then invites you to try it. `Enter` advances, `Backspace` goes back, and `Esc` returns to the menu.
 
@@ -20,11 +20,11 @@ The Cube panel provides scramble, solve, step, undo, redo, reset, notation, and 
 
 | 2x2 with the optimal solver | 3x3 with the two-phase solver |
 | --- | --- |
-| ![2x2 cube with Solve and Step available](https://github.com/user-attachments/assets/e29da1b5-4fc8-4603-a261-3e3c65a8c200) | ![3x3 cube with the Cube and Animations panels](https://github.com/user-attachments/assets/edd2c8b6-53d9-4867-94c8-5609c72d3d9c) |
+| ![2x2 cube with Solve and Step available](https://github.com/user-attachments/assets/26e96481-62c5-43bc-8044-8b7f2ec8d976) | ![3x3 cube with the Cube and Animations panels](https://github.com/user-attachments/assets/6de9360b-e1c9-48e5-9d37-0665f06fa0d2) |
 
 | 4x4 free play | 5x5 free play |
 | --- | --- |
-| ![4x4 cube in free-play mode](https://github.com/user-attachments/assets/f8af33aa-3a5d-46d3-806f-285e80d8759e) | ![5x5 cube in free-play mode](https://github.com/user-attachments/assets/36212133-7ba4-4397-9a3a-4e10fc867c44) |
+| ![4x4 cube in free-play mode](https://github.com/user-attachments/assets/8ece5e2d-ac95-4b26-86bd-67289403c89f) | ![5x5 cube in free-play mode](https://github.com/user-attachments/assets/ee4e516e-ca47-4eab-8dd0-259eb0dfcd4f) |
 
 The 4x4 and 5x5 are free-play modes; their Solve and Step buttons are disabled with an explanation.
 
@@ -32,10 +32,10 @@ The 4x4 and 5x5 are free-play modes; their Solve and Step buttons are disabled w
 
 The Animations panel offers **Snake** (`1`), **Breathing** (`2`), and **Expansion** (`3`). Active buttons turn green. Automatic framing follows the whole choreography and leaves room for the HUD; `Home` fits the view again.
 
-![Snake animation with automatic camera framing](https://github.com/user-attachments/assets/49132c99-64f9-4987-a6d8-d1d9739c9ed9)
+![Snake animation with automatic camera framing](https://github.com/user-attachments/assets/6429189b-ac80-413a-96ac-103147f374ed)
 
-![Breathing animation with automatic camera framing](https://github.com/user-attachments/assets/e469c6e8-c130-46d8-bb2e-f9310add17ed)
+![Breathing animation with automatic camera framing](https://github.com/user-attachments/assets/d2fa083e-093a-4709-a6ad-a9c65dc65d04)
 
-![Expansion animation with automatic camera framing](https://github.com/user-attachments/assets/cc8dd617-2476-45d9-b3d7-eab6e6a8073d)
+![Expansion animation with automatic camera framing](https://github.com/user-attachments/assets/161c8b0a-d65c-4369-9b69-728d3158eadc)
 
 The captures show one frame of each animation. Use the application to see the transitions, interactive camera controls, lighting changes, and complete motion.

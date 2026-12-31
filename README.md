@@ -14,7 +14,7 @@ Play 2x2 to 5x5 cubes, solve 2x2 and 3x3, and inspect soft shadows, bloom and HD
 
 [Quick start](#quick-start) · [Features](#features) · [Controls](docs/CONTROLS.md) · [Architecture](docs/ARCHITECTURE.md) · [Showcase](docs/SHOWCASE.md) · [Changelog](CHANGELOG.md)
 
-<img src="https://github.com/user-attachments/assets/ad19dfb9-f8bc-472d-a72b-df1e26944f77" alt="Rubik's Cube OpenGL: scramble, solve and animated choreographies" width="720">
+<img src="https://github.com/user-attachments/assets/66eeab47-7101-43c0-a818-897d9fbe4191" alt="Rubik's Cube OpenGL: scramble, solve and animated choreographies" width="720">
 
 </div>
 
@@ -31,7 +31,7 @@ Play 2x2 to 5x5 cubes, solve 2x2 and 3x3, and inspect soft shadows, bloom and HD
 
 **Solver scope:** 2x2 and 3x3 can be solved automatically. 4x4 and 5x5 support free play and notation but have no automatic solver.
 
-![Start menu](https://github.com/user-attachments/assets/7e266dce-e851-4399-a4f5-e5f9a5296308)
+![Start menu](https://github.com/user-attachments/assets/6e82951d-2163-4765-a9ec-39516ac0b5a6)
 
 More captures are in the [showcase](docs/SHOWCASE.md).
 
